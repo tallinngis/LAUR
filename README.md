@@ -346,3 +346,31 @@ ArcGIS error response example:
     "details": ["Invalid geometry"]
   }
 }
+## Veatöötlus ja veakoodid
+
+ArcGIS REST API tagastab ka autentimis- ja päringuvigade korral **HTTP staatuskoodi `200 OK`**. Tegelik veateade edastatakse JSON-vastuses `error` objekti sees, mistõttu tuleb pärast iga päringut kontrollida `error` võtme olemasolu (mitte tugineda ainult HTTP staatuskoodile).
+
+### Näide veavastusest
+```json
+{
+  "error": {
+    "code": 499,
+    "message": "Token Required",
+    "details": []
+  }
+}
+```
+
+### Peamised veakoodid
+
+| Veakood (`error.code`) | Teade (`message`) | Põhjus | Soovitatav tegevus |
+| :--- | :--- | :--- | :--- |
+| **`499`** | `Token Required` | Päringuga ei saadetud API võtit kaasa (puudub `X-Esri-Authorization` päis või `token` parameeter). | Kontrollida, et API võti lisatakse igale päringule. |
+| **`498`** | `Invalid Token` | API võti on vigane, aegunud, tühistatud või sellel puudub ligipääs antud teenusele. | Kontrollida API võtme kehtivust, teenuse õigusi ja `Referer` piiranguid. |
+| **`403`** | `User does not have permissions...` | Võti on kehtiv, kuid sellega seotud kontol/rakendusel puuduvad õigused operatsiooni teostamiseks. | Võtta ühendust teenuse halduriga õiguste kontrollimiseks. |
+| **`400`** | `Unable to complete operation` / `Invalid query` | Süntaksiviga päringu parameetrites (nt vigane SQL `where`-tingimus, valed koordinaadid või olematu väljanimi). | Logida päringu parameetrid ja `error.details` massiiv vea parandamiseks. |
+| **`500`** | `Error performing query operation` | Sisemine serveri või andmebaasi tõrge (nt ajutine ülekoormus või teenuse katkestus). | Rakendada viivitusega korduspäringut (*retry*) ja kuvada kasutajale üldine veateade. |
+
+### Tühi tulemus vs tehniline viga
+* Kui päring on tehniliselt korrektne, kuid vastavaid kirjeid ei leidu (nt küsitud koordinaadil puuduvad andmed või uue õppeaasta arvutused pole veel avalikustatud), **ei tagasta teenus `error` objekti**, vaid eduka vastuse tühja nimekirjaga (`"features": []`).
+* Kogu õppeaasta andmete olemasolu saab kontrollida parameetriga `returnCountOnly=true` (nt `where=oppeaasta=2027&returnCountOnly=true&f=json`).

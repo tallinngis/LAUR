@@ -1,6 +1,6 @@
-# Tallinn GIS - Laur Koolide Kaugused API Documentation
+# Tallinn GIS - Laur Koolide Kaugused API Dokumentatsioon
 
-## Overview
+## Ülevaade
 See repository majutab **avalikku API dokumentatsiooni** koolide kauguste andmetele juurdepääsuks ArcGIS FeatureServeri kaudu. Teenuse eesmärk on  pakkuda geoinfo andmeid, et X ja Y koordinaatide alusel saaks leida x lähimat kooli mingi aadressi jaoks 
 
 **Base URL:**
@@ -9,32 +9,32 @@ Teenus: https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused
 Andmete päring: https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query?
 ```
 
-## How to Use
+## Kasutamine
 Open the interactive Swagger UI:
 ```
 https://tallinngis.github.io/LAUR/swagger_ui.html
 ```
 
-## Authentication
-- Authorization: Bearer {API_KEY}? OR X-Esri-Authorization: Bearer <token>
+## Autentimine
+- Authorization: Bearer {API_KEY}?
 
-## Endpoints
+## Otspunktid
 
-### Service-level
+### Teenuse tasand
 - `GET /` – Service metadata  
   *Example:* `/FeatureServer?f=json`
 
 - `GET /layers` – List all layers in the service  
   *Example:* `/FeatureServer/layers?f=json`
 
-### Layer-level
+### Kihi tasand
 - `GET /{layerId}` – Layer details  
   *Example:* `/FeatureServer/{layerId}?f=json`
 
 - `GET /{layerId}/query` – Query features (supports GET and POST)  
   *Example:* `/FeatureServer/{layerId}/query`
 
-### Common ArcGIS Query Parameters
+### Parameetrite kirjeldused (levinumad ArcGIS-i päringuparameetrid)
 - **`where`** – SQL expression to filter features  
   *Example:* `where=1=1` or `where=oppekeel='eestikeelne'`
 
@@ -330,22 +330,7 @@ curl -X POST   'https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_
     "token": "YOUR_TOKEN"
   }'
 ```
-## Error Codes
-- **200 OK** – Request successful
-- **400 Bad Request** – Invalid query parameters
-- **401 Unauthorized** – Missing or invalid token
-- **403 Forbidden** – Insufficient privileges
-- **500 Internal Server Error** – Server-side error
 
-ArcGIS error response example:
-```json
-{
-  "error": {
-    "code": 400,
-    "message": "Invalid query parameters",
-    "details": ["Invalid geometry"]
-  }
-}
 ## Veatöötlus ja veakoodid
 
 ArcGIS REST API tagastab ka autentimis- ja päringuvigade korral **HTTP staatuskoodi `200 OK`**. Tegelik veateade edastatakse JSON-vastuses `error` objekti sees, mistõttu tuleb pärast iga päringut kontrollida `error` võtme olemasolu (mitte tugineda ainult HTTP staatuskoodile).

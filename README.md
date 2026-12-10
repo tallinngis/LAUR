@@ -1,7 +1,7 @@
 # Tallinn GIS - LAUR Koolide Kaugused API Dokumentatsioon
 
 ## Ülevaade
-See repository majutab **avalikku API dokumentatsiooni** koolide kauguste andmetele juurdepääsuks ArcGIS FeatureServeri kaudu. Teenuse eesmärk on  pakkuda geoinfo andmeid, et X ja Y koordinaatide alusel saaks leida x lähimat kooli mingi aadressi jaoks 
+See repositoorium sisaldab LAUR-i koolide kauguste teenuse tehnilist dokumentatsiooni ja päringunäiteid. Andmetele pääseb ligi ArcGIS REST API kaudu. Teenus võimaldab X- ja Y-koordinaatide põhjal leida asukohale vastava aadressi ning tagastada selle aadressi jaoks eelnevalt arvutatud lähimate koolide andmed.
 
 **Base URL:**
 ```
@@ -16,6 +16,7 @@ https://tallinngis.github.io/LAUR/swagger_ui.html
 ```
 
 ## Autentimine
+Teenus vajab ArcGIS tokenit.
 - Authorization: Bearer {API_KEY}?
 
 ## Otspunktid
@@ -57,7 +58,7 @@ https://tallinngis.github.io/LAUR/swagger_ui.html
   *Example:* `spatialRel=esriSpatialRelIntersects`
 
 - **`distance`** – Buffer distance for point queries  
-  *Example:* `distance=100`
+  *Example:* `distance=10`
 
 - **`units`** – Units for buffer distance  
   *Example:* `units=esriSRUnit_Meter`
@@ -140,179 +141,31 @@ GET https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/Fea
   &f=json
 
 ```
-### Kuidas leida puhvris esimene ettejuhtuv `adrid` ja tagastada selle kõik vasted
+### Lähima aadressipunkti leidmine
 
-Kui puhvris (nt 5–10 meetri raadiuses) sobib ükskõik milline `adrid` punkt
-ja iga `adrid` kohta on andmestikus juba **10 eelnevalt arvutatud kooli**,
-siis kasuta kahte sammu.
+ArcGIS FeatureServer ei arvuta automaatselt kaugust sisendpunkti ja leitud objektide vahel ning ruumipäringu tulemusi ei saa sorteerida geomeetrilise kauguse järgi.
 
-#### 1. samm — leia puhvrist esimene ettejuhtuv `adrid`
-```http
-GET .../query
-  ?geometry=<X>,<Y>
-  &geometryType=esriGeometryPoint
-  &inSR=3301
-  &distance=10
-  &units=esriSRUnit_Meter
-  &outFields=adrid
-  &resultRecordCount=1
-  &returnGeometry=false
-  &f=json
+Kui puhvri sisse võib jääda mitu aadressipunkti ja on vaja leida neist geograafiliselt lähim, tuleb see loogika realiseerida kliendirakenduses:
+1. Päri kõik puhvri sisse jäävad aadressipunktid.
+2. Tagasta objektide geomeetria (returnGeometry=true).
+3. Arvuta sisendpunkti ja iga tagastatud objekti vaheline kaugus.
+4. Vali väikseima kaugusega objekt.
+
+Näide:
 
 GET .../query
-  ?where=adrid=<LEITUD_ADRID>
-  &outFields=*
-  &orderByFields=kaugus_m_2komakohta ASC
-  &returnGeometry=false
-  &f=json
+ ?geometry=<X>,<Y>
+ &geometryType=esriGeometryPoint
+ &inSR=3301
+ &distance=10
+ &units=esriSRUnit_Meter
+ &outFields=adrid
+ &returnGeometry=true
+ &f=json
+Märkus: resultRecordCount=1 piirab tagastatavate objektide arvu ühega, kuid ei taga, et tegemist on geograafiliselt lähima aadressipunktiga. Kui rakenduse loogika nõuab lähima aadressi leidmist, tuleb kaugused arvutada kliendipoolel.
 
-### How to return only the nearest point
+Lisainfo: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/
 
-ArcGIS FeatureServer does not compute distance to your input point.  
-To get the nearest object:
-
-1. Query all features within a buffer around your location:
-   - `distance=<meters>`
-   - `returnGeometry=true`
-2. Compute distance client‑side (e.g., Euclidean distance in EPSG:3301).
-3. Select the feature with the smallest distance.
-
-Example request:
-```http
-GET https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query
-  ?geometry=6579566.77,535528.24
-  &geometryType=esriGeometryPoint
-  &inSR=3301
-  &distance=10
-  &units=esriSRUnit_Meter
-  &outFields=*
-  &returnGeometry=true
-  &f=json
-
----
-
-## ✔ Why server-side sorting cannot return the nearest point
-
-ArcGIS FeatureServer **cannot sort by geometric distance** to your input point.  
-`orderByFields=distance ASC` works **only** if your layer has a real attribute field named `distance`.  
-Since your service does not contain such a field, sorting by distance must be done **client‑side**.
-
-This is why:
-
-- `orderByFields=distance ASC` → **does not work**  
-- `resultRecordCount=1` → **does not guarantee the nearest**  
-- `returnGeometry=false` → makes it impossible to compute the nearest  
-
-Therefore, always use `returnGeometry=true` when calculating nearest features.
-
----
-### Client-side nearest point examples
-Because ArcGIS FeatureServer does not compute distance to your input geometry,
-you must calculate the nearest feature client-side after querying a buffer.
-
-Below are ready-to-use examples in JavaScript and Python.
-## ✔ Example: Client-side nearest point calculation (JavaScript)
-
-// Input point in EPSG:3301 (meters)
-const input = { x: 6579566.77, y: 535528.24 };
-
-// Euclidean distance in projected coordinates
-function distance(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
-async function findNearestSchool() {
-  const baseUrl =
-    "https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query";
-
-  const params = new URLSearchParams({
-    geometry: `${input.x},${input.y}`,
-    geometryType: "esriGeometryPoint",
-    inSR: "3301",
-    distance: "100",              // search radius
-    units: "esriSRUnit_Meter",
-    outFields: "*",
-    returnGeometry: "true",
-    f: "json"
-  });
-
-  const response = await fetch(`${baseUrl}?${params.toString()}`);
-  const data = await response.json();
-
-  let nearest = null;
-  let minDistance = Infinity;
-
-  for (const feature of data.features ?? []) {
-    const g = feature.geometry;
-    if (!g) continue;
-
-    const d = distance(input, g);
-    if (d < minDistance) {
-      minDistance = d;
-      nearest = {
-        distance: d,
-        attributes: feature.attributes,
-        geometry: g
-      };
-    }
-  }
-
-  return nearest;
-}
-
-// Example usage:
-findNearestSchool().then(result => console.log(result));
-
-## ✔ Example: Client-side nearest point calculation (Python)
-
-import math
-import requests
-
-# Input coordinate (EPSG:3301 – meters)
-input_x = 6579566.77
-input_y = 535528.24
-
-def distance(x1, y1, x2, y2):
-    """Euclidean distance in meters."""
-    return math.hypot(x1 - x2, y1 - y2)
-
-url = (
-    "https://gis.tallinn.ee/arcgis/rest/services/"
-    "Hosted/laur_koolide_kaugused/FeatureServer/0/query"
-)
-
-params = {
-    "geometry": f"{input_x},{input_y}",
-    "geometryType": "esriGeometryPoint",
-    "inSR": "3301",
-    "distance": "100",             # search radius
-    "units": "esriSRUnit_Meter",
-    "outFields": "*",
-    "returnGeometry": "true",
-    "f": "json"
-}
-
-response = requests.get(url, params=params, timeout=30).json()
-features = response.get("features", [])
-
-nearest = None
-best_dist = float("inf")
-
-for feature in features:
-    geom = feature.get("geometry")
-    if not geom:
-        continue
-
-    d = distance(input_x, input_y, geom["x"], geom["y"])
-    if d < best_dist:
-        best_dist = d
-        nearest = {
-            "distance": d,
-            "attributes": feature["attributes"],
-            "geometry": geom
-        }
-
-print(nearest)
 
 ### POST Example (application/x-www-form-urlencoded)
 ```bash

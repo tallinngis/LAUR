@@ -1,4 +1,4 @@
-# Tallinn GIS - Laur Koolide Kaugused API Dokumentatsioon
+# Tallinn GIS - LAUR Koolide Kaugused API Dokumentatsioon
 
 ## Ülevaade
 See repository majutab **avalikku API dokumentatsiooni** koolide kauguste andmetele juurdepääsuks ArcGIS FeatureServeri kaudu. Teenuse eesmärk on  pakkuda geoinfo andmeid, et X ja Y koordinaatide alusel saaks leida x lähimat kooli mingi aadressi jaoks 
@@ -10,7 +10,7 @@ Andmete päring: https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide
 ```
 
 ## Kasutamine
-Open the interactive Swagger UI:
+Ava interaktiivne Swagger UI liides:
 ```
 https://tallinngis.github.io/LAUR/swagger_ui.html
 ```
@@ -92,7 +92,7 @@ https://tallinngis.github.io/LAUR/swagger_ui.html
   *Example:* `token=YOUR_TOKEN`
 
 
-## Request Format
+## Päringu vormid
 
 - **Protocol:** HTTPS  
 - **Response format:** JSON (ArcGIS REST API responses are typically JSON; GeoJSON may be used if supported)  

@@ -5,7 +5,7 @@ See repositoorium sisaldab LAUR-i koolide kauguste teenuse tehnilist dokumentats
 
 **Teenuse aadressid:**
 ```
-Teenus: https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer
+Teenus: https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0
 Andmete päring: https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query?
 ```
 
@@ -37,13 +37,13 @@ Teenus vajab ArcGIS tokenit alates ...12.2026?
 
 ### Levinumad ArcGIS-i päringuparameetrid
 - **`where`** – SQL-avaldis kirjete filtreerimiseks  
-  *Näide:* `where=1=1` või `where=oppekeel='eestikeelne'`
+  *Näide:* `where=1=1` või `where=oppekeel='eestikeelne and klass=1 and oppeaasta=2026'`
 
 - **`outFields`** – komadega eraldatud väljade loend, mida tagastada  
   *Näide:* `outFields=*` või `outFields=nimi,ehisid`
 
 - **`geometry`** – ruumilise filtri geomeetria (point, envelope, polygon)  
-  *Näide:* `geometry=6590137.73,541389.7`
+  *Näide:* `geometry=541389.7,6590137.73`
 
 - **`geometryType`** – sisendgeomeetria tüüp  
   *Näide:* `geometryType=esriGeometryPoint`
@@ -64,7 +64,7 @@ Teenus vajab ArcGIS tokenit alates ...12.2026?
   *Näide:* `units=esriSRUnit_Meter`
 
 - **`orderByFields`** – tulemuste sorteerimine ühe või mitme välja järgi  
-  *Näide:* `orderByFields=rank ASC`
+  *Näide:* `orderByFields=facilityrank,kaugus_m_taisarv,kaugus_m_2komakohta`
 
 - **`returnGeometry`** – kas kaasata vastusesse geomeetria  
   *Näide:* `returnGeometry=true`
@@ -72,20 +72,6 @@ Teenus vajab ArcGIS tokenit alates ...12.2026?
 - **`resultRecordCount`** – maksimaalne tagastatavate kirjete arv 
   *Näide:* `resultRecordCount=10`
 
-- **`resultOffset`** – nihe lehekülgede kaupa kuvamiseks  
-  *Näide:* `resultOffset=0`
-
-- **`returnDistinctValues`** – tagasta ainult unikaalsed väärtused 
-  *Näide:* `returnDistinctValues=true`
-
-- **`groupByFieldsForStatistics`** – väljad, mille järgi statistikat grupeerida 
-  *Näide:* `groupByFieldsForStatistics=oppekeel`
-
-- **`outStatistics`** – statistilisi tehteid määrav JSON 
-  *Näide:*  
-  ```json
-  outStatistics=[{"statisticType":"avg","onStatisticField":"Distance","outStatisticFieldName":"avg_distance"}]
-  ``
 - **`f`** – väljundvorming   
   *Näide:* `f=json`
 
@@ -99,20 +85,16 @@ Teenus vajab ArcGIS tokenit alates ...12.2026?
 - **Vastuse vorming:** JSON (ArcGIS REST API vastused on üldjuhul JSON-vormingus; toe olemasolul saab kasutada ka GeoJSON-i)  
 - **Kodeering:** UTF-8  
 - **Meetodid:** GET ja POST (eerukamate päringute või suuremate andmemahtude korral on soovitatav POST)  
-- **Supported POST Content-Types:**  
-  - `application/x-www-form-urlencoded` (soovitatav päringute tegemiseks)  
-  - `multipart/form-data` (kasutatakse failide üleslaadimist hõlmavate toimingute puhul, nt manused)
-  - 
 
 ## Kasutusloogika
-1. Rakendus annab ette X,Y koordinaadid.
+1. Rakendus annab ette X,Y koordinaadid. (Easting, Northing, nt 546743.23,6589045.64)
 2. Otsitakse lähedusest aadressipunkt.
 4. Päritakse kõik selle aadresspunktiga seotud koolid.
 5. Koolid tagastatakse kauguse järjekorras.
 
-## Quick Start Examples
+## Näited
 
-### Näited
+### Lihtne näide
 ```http
 GET https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query
   ?where=1=1 #kõik objektid
@@ -172,24 +154,6 @@ GET .../query
 Märkus: resultRecordCount=1 piirab tagastatavate objektide arvu ühega, kuid ei taga, et tegemist on geograafiliselt lähima aadressipunktiga. Kui rakenduse loogika nõuab lähima aadressi leidmist, tuleb kaugused arvutada kliendipoolel.
 
 Lisainfo: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/
-
-
-### POST-päringu näide (application/x-www-form-urlencoded)
-```bash
-curl -X POST   'https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query'   -H 'Content-Type: application/x-www-form-urlencoded'   --data-urlencode 'where=1=1'   --data-urlencode 'outFields=*'   --data-urlencode 'returnGeometry=true'   --data-urlencode 'f=json'   --data-urlencode 'resultRecordCount=10'   --data-urlencode 'token=YOUR_TOKEN'
-```
-
-### POST-päringu näide (application/json)
-```bash
-curl -X POST   'https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query'   -H 'Content-Type: application/json'   -d '{
-    "where": "1=1",
-    "outFields": "*",
-    "returnGeometry": true,
-    "resultRecordCount": 10,
-    "f": "json",
-    "token": "YOUR_TOKEN"
-  }'
-```
 
 ## Veatöötlus ja veakoodid
 

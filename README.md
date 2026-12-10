@@ -3,132 +3,139 @@
 ## Ülevaade
 See repositoorium sisaldab LAUR-i koolide kauguste teenuse tehnilist dokumentatsiooni ja päringunäiteid. Andmetele pääseb ligi ArcGIS REST API kaudu. Teenus võimaldab X- ja Y-koordinaatide põhjal leida asukohale vastava aadressi ning tagastada selle aadressi jaoks eelnevalt arvutatud lähimate koolide andmed.
 
-**Base URL:**
+**Teenuse aadressid:**
 ```
 Teenus: https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer
 Andmete päring: https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query?
 ```
 
-## Kasutamine
+## Interaktiivne dokumentatsioon
 Ava interaktiivne Swagger UI liides:
 ```
 https://tallinngis.github.io/LAUR/swagger_ui.html
 ```
 
 ## Autentimine
-Teenus vajab ArcGIS tokenit.
+Teenus vajab ArcGIS tokenit alates ...12.2026?
 - Authorization: Bearer {API_KEY}?
 
 ## Otspunktid
 
-### Teenuse tasand
-- `GET /` – Service metadata  
-  *Example:* `/FeatureServer?f=json`
+### Teenuse tase
+- `GET /` – Teenuse metaandmed  
+  *Näide:* `/FeatureServer?f=json`
 
-- `GET /layers` – List all layers in the service  
-  *Example:* `/FeatureServer/layers?f=json`
+- `GET /layers` – Kuva kõik teenuse kihid  
+  *Näide:* `/FeatureServer/layers?f=json`
 
-### Kihi tasand
+### Kihi tase
 - `GET /{layerId}` – Layer details  
-  *Example:* `/FeatureServer/{layerId}?f=json`
+  *Näide:* `/FeatureServer/{layerId}?f=json`
 
-- `GET /{layerId}/query` – Query features (supports GET and POST)  
-  *Example:* `/FeatureServer/{layerId}/query`
+- `GET /{layerId}/query` – Päri objekte (toetab GET- ja POST-päringuid)  
+  *Näide:* `/FeatureServer/{layerId}/query`
 
-### Parameetrite kirjeldused (levinumad ArcGIS-i päringuparameetrid)
-- **`where`** – SQL expression to filter features  
-  *Example:* `where=1=1` or `where=oppekeel='eestikeelne'`
+### Levinumad ArcGIS-i päringuparameetrid
+- **`where`** – SQL-avaldis kirjete filtreerimiseks  
+  *Näide:* `where=1=1` või `where=oppekeel='eestikeelne'`
 
-- **`outFields`** – Comma-separated list of fields to return  
-  *Example:* `outFields=*` or `outFields=nimi,ehisid`
+- **`outFields`** – komadega eraldatud väljade loend, mida tagastada  
+  *Näide:* `outFields=*` või `outFields=nimi,ehisid`
 
-- **`geometry`** – Spatial filter geometry (point, envelope, polygon)  
-  *Example:* `geometry=6590137.73,541389.7`
+- **`geometry`** – ruumilise filtri geomeetria (point, envelope, polygon)  
+  *Näide:* `geometry=6590137.73,541389.7`
 
-- **`geometryType`** – Type of geometry provided  
-  *Example:* `geometryType=esriGeometryPoint`
+- **`geometryType`** – sisendgeomeetria tüüp  
+  *Näide:* `geometryType=esriGeometryPoint`
 
-- **`inSR`** – Spatial reference of input geometry  
-  *Example:* `inSR=3301`
+- **`inSR`** – sisendgeomeetria koordinaatsüsteem 
+  *Näide:* `inSR=3301`
 
-- **`outSR`** – Spatial reference for output geometry  
-  *Example:* `outSR=3301`
+- **`outSR`** – väljundgeomeetria koordinaatsüsteem 
+  *Näide:* `outSR=3301`
 
-- **`spatialRel`** – Spatial relationship for filtering  
-  *Example:* `spatialRel=esriSpatialRelIntersects`
+- **`spatialRel`** – ruumiline seos filtreerimiseks  
+  *Näide:* `spatialRel=esriSpatialRelIntersects`
 
-- **`distance`** – Buffer distance for point queries  
-  *Example:* `distance=10`
+- **`distance`** – puhvri kaugus punktipäringute jaoks  
+  *Näide:* `distance=10`
 
-- **`units`** – Units for buffer distance  
-  *Example:* `units=esriSRUnit_Meter`
+- **`units`** – puhvri kauguse mõõtühik
+  *Näide:* `units=esriSRUnit_Meter`
 
-- **`orderByFields`** – Sort results by one or more fields  
-  *Example:* `orderByFields=rank ASC`
+- **`orderByFields`** – tulemuste sorteerimine ühe või mitme välja järgi  
+  *Näide:* `orderByFields=rank ASC`
 
-- **`returnGeometry`** – Whether to include geometry in the response  
-  *Example:* `returnGeometry=true`
+- **`returnGeometry`** – kas kaasata vastusesse geomeetria  
+  *Näide:* `returnGeometry=true`
 
-- **`resultRecordCount`** – Maximum number of records to return  
-  *Example:* `resultRecordCount=10`
+- **`resultRecordCount`** – maksimaalne tagastatavate kirjete arv 
+  *Näide:* `resultRecordCount=10`
 
-- **`resultOffset`** – Offset for pagination  
-  *Example:* `resultOffset=0`
+- **`resultOffset`** – nihe lehekülgede kaupa kuvamiseks  
+  *Näide:* `resultOffset=0`
 
-- **`returnDistinctValues`** – Return distinct values only  
-  *Example:* `returnDistinctValues=true`
+- **`returnDistinctValues`** – tagasta ainult unikaalsed väärtused 
+  *Näide:* `returnDistinctValues=true`
 
-- **`groupByFieldsForStatistics`** – Fields to group by for statistics  
-  *Example:* `groupByFieldsForStatistics=oppekeel`
+- **`groupByFieldsForStatistics`** – väljad, mille järgi statistikat grupeerida 
+  *Näide:* `groupByFieldsForStatistics=oppekeel`
 
-- **`outStatistics`** – JSON defining statistical operations  
-  *Example:*  
+- **`outStatistics`** – statistilisi tehteid määrav JSON 
+  *Näide:*  
   ```json
   outStatistics=[{"statisticType":"avg","onStatisticField":"Distance","outStatisticFieldName":"avg_distance"}]
   ``
-- **`f`** – Output format  
-  *Example:* `f=json`
+- **`f`** – väljundvorming   
+  *Näide:* `f=json`
 
-- **`token`** – ArcGIS authentication token (if required)  
-  *Example:* `token=YOUR_TOKEN`
+- **`token`** – ArcGIS-i autentimistunnus (kui nõutud)
+  *Näide:* `token=YOUR_TOKEN`
 
 
 ## Päringu vormid
 
 - **Protocol:** HTTPS  
-- **Response format:** JSON (ArcGIS REST API responses are typically JSON; GeoJSON may be used if supported)  
-- **Encoding:** UTF-8  
-- **Methods:** GET and POST (POST recommended for complex queries or large payloads)  
+- **Vastuse vorming:** JSON (ArcGIS REST API vastused on üldjuhul JSON-vormingus; toe olemasolul saab kasutada ka GeoJSON-i)  
+- **Kodeering:** UTF-8  
+- **Meetodid:** GET ja POST (eerukamate päringute või suuremate andmemahtude korral on soovitatav POST)  
 - **Supported POST Content-Types:**  
-  - `application/x-www-form-urlencoded` (recommended for query operations)  
-  - `multipart/form-data` (used for operations involving file uploads, e.g., attachments) 
+  - `application/x-www-form-urlencoded` (soovitatav päringute tegemiseks)  
+  - `multipart/form-data` (kasutatakse failide üleslaadimist hõlmavate toimingute puhul, nt manused)
+  - 
+
+## Kasutusloogika
+1. Rakendus annab ette X,Y koordinaadid.
+2. Otsitakse lähedusest aadressipunkt.
+4. Päritakse kõik selle aadresspunktiga seotud koolid.
+5. Koolid tagastatakse kauguse järjekorras.
 
 ## Quick Start Examples
 
-### GET Example
+### Näited
 ```http
 GET https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query
-  ?where=1=1 #all objects
-  &outFields=* #all fields
+  ?where=1=1 #kõik objektid
+  &outFields=* #kõik väljad
   &f=json
   &resultRecordCount=10
 ```
 
-### Example: Spatial Query with Buffer
+### Näide: Ruumiline päring puhvriga
 
-This example returns all features within a 10-meter radius of a given point.
+See näide tagastab kõik objektid 10 meetri raadiuses antud punktist.
 
-**Parameters:**
-- `geometry=<X>,<Y>` – Input point coordinates
-- `geometryType=esriGeometryPoint` – Geometry type
-- `inSR=3301` – Spatial reference of input geometry
-- `distance=<tolerance>` – Buffer distance (e.g., 10 meters)
-- `units=esriSRUnit_Meter` – Units for buffer
-- `returnGeometry=false` – Do not return geometry in response
-- `outFields=*` – Return all fields
-- `f=json` – Output format
+**Parameetrid:**
+- `geometry=<X>,<Y>` – sisendpunkti koordinaadid
+- `geometryType=esriGeometryPoint` – geomeetria tüüp
+- `inSR=3301` – sisendgeomeetria koordinaatsüsteem
+- `distance=<tolerance>` – puhvri raadius (nt 10 meetrit)
+- `units=esriSRUnit_Meter` – puhvri mõõtühik
+- `returnGeometry=false` –  ära tagasta vastuses geomeetriat
+- `outFields=*` – tagasta kõik väljad
+- `f=json` – väljundvorming
 
-**Example Request:**
+**Päringu näide:**
 ```http
 GET https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query
   ?geometry=6579566.77,535528.24
@@ -167,12 +174,12 @@ Märkus: resultRecordCount=1 piirab tagastatavate objektide arvu ühega, kuid ei
 Lisainfo: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/
 
 
-### POST Example (application/x-www-form-urlencoded)
+### POST-päringu näide (application/x-www-form-urlencoded)
 ```bash
 curl -X POST   'https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query'   -H 'Content-Type: application/x-www-form-urlencoded'   --data-urlencode 'where=1=1'   --data-urlencode 'outFields=*'   --data-urlencode 'returnGeometry=true'   --data-urlencode 'f=json'   --data-urlencode 'resultRecordCount=10'   --data-urlencode 'token=YOUR_TOKEN'
 ```
 
-### POST Example (application/json)
+### POST-päringu näide (application/json)
 ```bash
 curl -X POST   'https://gis.tallinn.ee/arcgis/rest/services/Hosted/laur_koolide_kaugused/FeatureServer/0/query'   -H 'Content-Type: application/json'   -d '{
     "where": "1=1",
